@@ -143,8 +143,21 @@ LogManager::LogManager()
 	UpdateConfig();
 }
 
+#ifdef WOPLAY_TICO
+extern "C" bool woplay_core_log_enabled(int);
+extern "C" void woplay_core_log(int,const char*,const char*);
+static int woSeverity(int level) {
+    switch (level) {
+    case 2: return 4; // Error
+    case 3: return 3; // Warning
+    case 5: return 1; // Debug
+    default: return 2; // Notice and Info
+    }
+}
+#endif
 void LogManager::UpdateConfig()
 {
+#ifndef WOPLAY_TICO
 	bool logToFile = config::loadBool("log", "LogToFile", false);
 	if (logToFile != IsListenerEnabled(LogListener::FILE_LISTENER))
 	{
@@ -171,6 +184,7 @@ void LogManager::UpdateConfig()
 		}
 		EnableListener(LogListener::FILE_LISTENER, logToFile);
 	}
+#endif
 	std::string newLogServer = config::loadStr("log", "LogServer");
 	if (logServer != newLogServer)
 	{
@@ -189,6 +203,14 @@ void LogManager::Log(LogTypes::LOG_LEVELS level, LogTypes::LOG_TYPE type, const 
 void LogManager::LogWithFullPath(LogTypes::LOG_LEVELS level, LogTypes::LOG_TYPE type,
 		const char* file, int line, const char* format, va_list args)
 {
+#ifdef WOPLAY_TICO
+    if (IsEnabled(type, level)) {
+        char buffer[MAX_MSGLEN];
+        vsnprintf(buffer,sizeof(buffer),format,args);
+        woplay_core_log(woSeverity(int(level)),GetShortName(type),buffer);
+    }
+    return;
+#endif
 	if (!IsEnabled(type, level) || !static_cast<bool>(m_listener_ids))
 		return;
 
@@ -234,8 +256,12 @@ void LogManager::SetEnable(LogTypes::LOG_TYPE type, bool enable)
 
 bool LogManager::IsEnabled(LogTypes::LOG_TYPE type, LogTypes::LOG_LEVELS level) const
 {
+#ifdef WOPLAY_TICO
+	return woplay_core_log_enabled(woSeverity(int(level)));
+#else
 	return level <= LogTypes::LOG_LEVELS::LWARNING
 			|| (m_log[type].m_enable && GetLogLevel() >= level);
+#endif
 }
 
 const char* LogManager::GetShortName(LogTypes::LOG_TYPE type) const

@@ -273,7 +273,7 @@ if(NINTENDO_SWITCH)
 			# SDL2_INCLUDE_DIRS pulls in portlibs/switch/include, which may ship
 			# its own (newer) vulkan headers. Keep the bundled Vulkan-Headers
 			# first so vulkan.hpp and vulkan_core.h versions match.
-			target_include_directories(${PROJECT_NAME} BEFORE PRIVATE core/deps/Vulkan-Headers/include)
+			target_include_directories(${PROJECT_NAME} BEFORE PRIVATE core/deps/Vulkan-Headers/include tico/deps/usbhsfs/include)
 			# libusbhsfs (FAT/exFAT) that also reads NTFS, read-only, through usbntfs;
 			# linked by path so portlibs' FAT-only copy is not picked up instead.
 			target_link_libraries(${PROJECT_NAME} PRIVATE
@@ -287,7 +287,7 @@ if(NINTENDO_SWITCH)
 				set(MESA_NVK_DIR "/nvk-build" CACHE PATH "Path to Mesa NVK build")
 			endif()
 			set(NVK_LIBVULKAN "${MESA_NVK_DIR}/src/nouveau/vulkan/libvulkan.a")
-			set(NVK_DEPS -ldrm_nouveau)
+			set(NVK_DEPS -ldrm_nouveau -lexpat)
 			if(NOT EXISTS "${NVK_LIBVULKAN}")
 				# switch-dev image ships a Horizon-native NVK libvulkan in
 				# portlibs (no libdrm_nouveau; see its vulkan.pc)
@@ -314,6 +314,10 @@ if(NINTENDO_SWITCH)
 				core/deps/imgui/backends)
 
 			set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "tico-flycast")
+if(DEFINED ENV{WOPLAY_NATIVE_BUILD})
+    include("${CMAKE_CURRENT_SOURCE_DIR}/../GBAStationEX/tools/cores/native/tico.cmake")
+    woplay_link_tico(${PROJECT_NAME})
+endif()
 		else()
 			# Build as static library for multi-core integration
 			add_library(${PROJECT_NAME} STATIC core/emulator.cpp)

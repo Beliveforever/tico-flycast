@@ -3,6 +3,7 @@
 /// Based on LibretroCoreStatic.cpp but stripped of multi-core switching
 
 #include "TicoCore.h"
+extern "C" void wo_game_loaded() __attribute__((weak));
 #include "TicoSession.h"
 #include "TicoConfig.h"
 #include "TicoSafeFile.h"
@@ -757,6 +758,7 @@ bool TicoCore::LoadGame(const std::string &path)
         retro_set_controller_port_device(port, RETRO_DEVICE_JOYPAD);
 
     m_gameLoaded = true;
+    if (wo_game_loaded) wo_game_loaded();
     m_paused = false;
     LOG_CORE("LoadGame: Complete!");
 

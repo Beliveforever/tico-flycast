@@ -26,6 +26,12 @@
 
 #include <imgui.h>
 
+#ifdef WOPLAY_TICO
+#include "../../../GBAStationEX/tools/cores/native/tico_glass.h"
+extern "C" unsigned long long WoPlayUploadMenuTexture(const unsigned char*,int,int);
+extern "C" void WoPlayReleaseMenuTexture(unsigned long long);
+extern "C" const char* wo_tico_settings();
+#endif
 namespace SwitchFrontend::OverlayUI {
 
 namespace {
@@ -225,8 +231,8 @@ bool s_dark = false;
 ImU32 Themed(int dr, int dg, int db, int lr, int lg, int lb, int a) {
     return s_dark ? IM_COL32(dr, dg, db, a) : IM_COL32(lr, lg, lb, a);
 }
-ImU32 PanelColor(int a) { return Themed(45, 45, 45, 242, 245, 248, a); }
-ImU32 PanelShadeColor(int a) { return Themed(34, 34, 34, 228, 232, 237, a); }
+ImU32 PanelColor(int a) { return Themed(26, 39, 61, 234, 241, 249, a); }
+ImU32 PanelShadeColor(int a) { return Themed(18, 29, 47, 218, 229, 243, a); }
 // a row's label and value: dimmed, normal or selected
 ImU32 RowTextColor(bool dimmed, bool selected, int a) {
     if (dimmed) return Themed(150, 150, 150, 150, 150, 160, a);
@@ -1439,7 +1445,10 @@ void RenderSidebar(ImDrawList* dl, ImVec2 menu_pos, ImVec2 menu_size, float item
     }
 }
 
+#include "../../../GBAStationEX/tools/cores/native/tico_pause_cards.inl"
+
 void RenderMenu(ImDrawList* dl, ImVec2 display_size, float ease, const std::vector<MenuRow>& rows) {
+    if (s_menu == MenuScreen::QuickMenu) { RenderWoPlayCards(dl,display_size,ease,rows); return; }
     const bool wide = s_menu == MenuScreen::Cheats || s_menu == MenuScreen::ShaderBrowser ||
                       s_menu == MenuScreen::Library || s_menu == MenuScreen::FolderBrowser ||
                       s_menu == MenuScreen::FolderActions || s_menu == MenuScreen::FolderConfirm ||
@@ -2627,7 +2636,14 @@ NavInput ApplyTouch(ImVec2 display_size, int item_count, NavInput nav) {
 
 } // namespace
 
+#ifdef WOPLAY_TICO
+#include "../../../GBAStationEX/tools/cores/native/tico_glass_page.inl"
+#endif
 void SetVisible(bool visible) {
+#ifdef WOPLAY_TICO
+    if(!visible && s_visible)CloseGlassPage();
+    if(visible && !s_visible)RefreshCheats();
+#endif
     if (visible && !s_visible) {
         OverlayTranslation::TranslationManager::Instance().Init();
         s_anim_timer = 0.0f;
@@ -3006,6 +3022,11 @@ Action Render(int display_w, int display_h) {
         return Action::None;
     }
 
+#ifdef WOPLAY_TICO
+    if(!s_library_mode && (s_menu==MenuScreen::QuickMenu || GlassDetailPage()) && !glassFallback){
+        s_nav={};return DrawGlassPage(dl,display_size);
+    }
+#endif
     NavInput nav = s_nav;
     s_nav = {};
 
@@ -3030,26 +3051,19 @@ Action Render(int display_w, int display_h) {
     // the d-pad and A while it has focus
     Action side_action = Action::None;
     if (s_menu == MenuScreen::QuickMenu) {
-        if (nav.left && !s_side_focus) {
-            // land on the sidebar item level with the row: the rail is centred
-            // on the list, so it starts (rows - items) / 2 rows down; a row
-            // exactly between two items goes to the lower one
-            const float offset = (static_cast<float>(item_count) - kSidebarCount) * 0.5f;
-            s_side_selected = std::clamp(
-                static_cast<int>(std::floor(static_cast<float>(s_selected) - offset + 0.5f)), 0,
-                kSidebarCount - 1);
-            s_side_focus = true;
-            nav.left = false;
-        } else if (nav.right && s_side_focus) {
-            s_side_focus = false;
-            nav.right = false;
+        // Horizontal cards, followed by the settings, restart and exit buttons.
+        if (nav.down && !s_side_focus) {
+            s_side_selected=std::min(kSidebarCount-1,s_selected*kSidebarCount/std::max(1,item_count));
+            s_side_focus=true;
+        } else if (nav.up && s_side_focus) {
+            s_selected=std::min(std::max(0,item_count-1),s_side_selected*item_count/kSidebarCount);
+            s_side_focus=false;
         }
+        const int move=int(nav.right)-int(nav.left);
+        if (s_side_focus) s_side_selected=(s_side_selected+move+kSidebarCount)%kSidebarCount;
+        else if(item_count) s_selected=(s_selected+move+item_count)%item_count;
+        nav.left=nav.right=nav.up=nav.down=false;
         if (s_side_focus) {
-            if (nav.up)
-                s_side_selected = (s_side_selected + kSidebarCount - 1) % kSidebarCount;
-            if (nav.down)
-                s_side_selected = (s_side_selected + 1) % kSidebarCount;
-            nav.up = nav.down = false;
             if (nav.accept) {
                 nav.accept = false;
                 side_action = ActivateSidebarItem();
