@@ -29,3 +29,5 @@ tico-*-module.zip
 
 # TicoSecure build secret (shared with tico)
 /tico/TicoSecret.h
+
+/build-wo*/

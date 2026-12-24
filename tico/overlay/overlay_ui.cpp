@@ -1,3 +1,7 @@
+#ifdef WOPLAY_TICO
+#include "../../woplay-sdk/tools/cores/native/native_game.h"
+#include "../../woplay-sdk/tools/cores/native/tico_glass.h"
+#endif
 // Copyright 2026 Azahar Emulator Project
 // Copyright 2026 Dan | ticoverse.com
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -27,9 +31,17 @@
 #include <imgui.h>
 
 #ifdef WOPLAY_TICO
-#include "../../../GBAStationEX/tools/cores/native/tico_glass.h"
-extern "C" unsigned long long WoPlayUploadMenuTexture(const unsigned char*,int,int);
-extern "C" void WoPlayReleaseMenuTexture(unsigned long long);
+#include "../../woplay-sdk/tools/cores/native/tico_glass.h"
+namespace flycast_menu { bool draw(WoPauseFrame&); }
+namespace flycast_menu { extern std::string slotImages[]; }
+static bool WoPlayDrawMenu(WoPauseFrame& frame)
+{
+    const char* paths[SwitchFrontend::OverlayUI::kAutoStateSlot]{};
+    for (size_t i=0; i<std::size(paths); ++i)
+        if (!flycast_menu::slotImages[i].empty()) paths[i]=flycast_menu::slotImages[i].c_str();
+    frame.statePreviewPaths = paths;
+    return flycast_menu::draw(frame);
+}
 extern "C" const char* wo_tico_settings();
 #endif
 namespace SwitchFrontend::OverlayUI {
@@ -1445,7 +1457,7 @@ void RenderSidebar(ImDrawList* dl, ImVec2 menu_pos, ImVec2 menu_size, float item
     }
 }
 
-#include "../../../GBAStationEX/tools/cores/native/tico_pause_cards.inl"
+#include "../../woplay-sdk/tools/cores/native/tico_pause_cards.inl"
 
 void RenderMenu(ImDrawList* dl, ImVec2 display_size, float ease, const std::vector<MenuRow>& rows) {
     if (s_menu == MenuScreen::QuickMenu) { RenderWoPlayCards(dl,display_size,ease,rows); return; }
@@ -2637,7 +2649,7 @@ NavInput ApplyTouch(ImVec2 display_size, int item_count, NavInput nav) {
 } // namespace
 
 #ifdef WOPLAY_TICO
-#include "../../../GBAStationEX/tools/cores/native/tico_glass_page.inl"
+#include "../../woplay-sdk/tools/cores/native/tico_glass_page.inl"
 #endif
 void SetVisible(bool visible) {
 #ifdef WOPLAY_TICO
@@ -2840,8 +2852,13 @@ void DrawTipButton(ImDrawList* dl, ImVec2 center, float radius, bool plus, float
 // The pill, @p shown of the way up from below the bottom edge (0..1).
 void DrawQuickMenuTip(ImDrawList* dl, ImVec2 display_size, float shown) {
     // The translation marks where the buttons go with {plus} and {minus}
+#ifdef WOPLAY_TICO
+    const std::string text = std::string(wo_option("menu_hotkey","ZL+ZR")) +
+        (std::string(wo_locale()).rfind("zh",0)==0 ? "   打开菜单" : "   Menu");
+#else
     const std::string text =
         TrOr("emulator_quick_menu_tip", "Press {plus} and {minus} together to open the quick menu");
+#endif
     struct Piece {
         std::string text;
         int button; // 0 for text, 1 plus, 2 minus

@@ -74,3 +74,6 @@
 [submodule "tico/deps/SPIRV-Reflect"]
 	path = tico/deps/SPIRV-Reflect
 	url = https://github.com/KhronosGroup/SPIRV-Reflect.git
+[submodule "woplay-sdk"]
+	path = woplay-sdk
+	url = https://github.com/Beliveforever/woplay-core-sdk.git

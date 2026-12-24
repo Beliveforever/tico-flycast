@@ -1,3 +1,7 @@
+#ifdef WOPLAY_TICO
+#include "../woplay-sdk/tools/cores/native/native_game.h"
+#include "../woplay-sdk/tools/cores/native/tico_glass.h"
+#endif
 /// @file FlycastCheats.cpp
 /// @brief Hands the game's cheat files to Flycast's CheatManager. The libretro
 /// build leaves its own .cht loader out, but GameShark codes still go in
@@ -76,7 +80,11 @@ std::string BasePath(const std::string &gamePath, const std::string &slug)
     const size_t dot = name.find_last_of('.');
     if (dot != std::string::npos)
         name = name.substr(0, dot);
+#ifdef WOPLAY_TICO
+    const std::string dir = std::string(wo_cheat_dir()) + "/";
+#else
     const std::string dir = "sdmc:/tico/cheats/" + slug + "/";
+#endif
     TicoConfig::MakeDirs(dir);
     const std::string own = dir + name;
     if (Exists(own + ".cht") || Exists(own + ".cheats"))

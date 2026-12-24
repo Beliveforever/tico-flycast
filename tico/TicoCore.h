@@ -98,8 +98,8 @@ public:
     bool GetDiskLabel(unsigned index, std::string &label) const;
 
     /// @brief Save states
-    void SaveState(const std::string &path);
-    void LoadState(const std::string &path);
+    bool SaveState(const std::string &path);
+    bool LoadState(const std::string &path);
 
     /// @brief Core options. LoadConfig reads flycast.jsonc (once); SetOption
     /// changes a libretro variable, which the core re-reads next frame.

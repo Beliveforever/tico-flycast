@@ -3,6 +3,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "overlay/tico_config.h"
+#ifdef WOPLAY_TICO
+#include "../../woplay-sdk/tools/cores/native/native_game.h"
+#endif
 #include "../TicoSession.h"
 
 #include <algorithm>
@@ -646,6 +649,9 @@ bool QuickMenuTip() {
 }
 
 std::string GetConfigValue(std::string_view key, std::string_view default_value) {
+#ifdef WOPLAY_TICO
+    if (const char* value=wo_option(std::string(key).c_str(),nullptr)) return value;
+#endif
     return GetManager().GetConfigValue(key, default_value);
 }
 

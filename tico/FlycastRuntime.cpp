@@ -1,3 +1,7 @@
+#ifdef WOPLAY_TICO
+#include "../woplay-sdk/tools/cores/native/native_game.h"
+#include "../woplay-sdk/tools/cores/native/tico_glass.h"
+#endif
 /// @file FlycastRuntime.cpp
 /// @brief Flycast/libretro CoreRuntime. Orchestration extracted from the old
 /// monolithic TicoMain.cpp; the v1 bring-up sequence and frame ordering are
@@ -48,6 +52,9 @@ namespace OverlayUI = SwitchFrontend::OverlayUI;
 namespace ImGuiOverlay = SwitchFrontend::ImGuiOverlay;
 namespace OverlayConfig = SwitchFrontend::TicoConfig;
 
+#ifdef WOPLAY_TICO
+namespace flycast_menu { std::string slotImages[SwitchFrontend::OverlayUI::kAutoStateSlot]; }
+#endif
 namespace Tico
 {
 
@@ -64,16 +71,15 @@ public:
     bool StateSlotExists(int slot) override
     {
         struct stat st;
-        return stat(StatePath(slot).c_str(), &st) == 0;
+        return stat(SlotStatePath(slot).c_str(), &st) == 0;
     }
     void SaveStateSlot(int slot) override
     {
         if (!core_)
             return;
         const std::string path = StatePath(slot);
-        core_->SaveState(path);
-        struct stat st;
-        if (stat(path.c_str(), &st) != 0)
+        saved = core_->SaveState(path);
+        if (!saved)
             return;
         // a small picture of the game beside the state, for the Save/Load panel
         std::vector<uint8_t> rgba;
@@ -90,13 +96,41 @@ public:
         }
     }
 
-    std::string SlotStatePath(int slot) const { return StatePath(slot); }
+    bool saved = false, loaded = false;
+    void NotifyState(bool save, int slot) const
+    {
+        if (save ? saved : loaded)
+        {
+            char text[256];
+            const auto format = SwitchFrontend::OverlayTranslation::tr(save ? "emulator_state_saved" : "emulator_state_loaded");
+            std::snprintf(text,sizeof(text),std::string(format).c_str(),slot);
+            OverlayUI::ShowToast(text);
+        }
+        else
+            OverlayUI::ShowToast(SwitchFrontend::OverlayTranslation::tr(save ? "wo_save_failed" : "wo_load_failed"));
+    }
+    std::string SlotStatePath(int slot) const
+    {
+        const auto path = StatePath(slot);
+#ifdef WOPLAY_TICO
+        struct stat st;
+        if (stat(path.c_str(), &st) != 0)
+        {
+            const auto historical = std::string(wo_state_search_dir()) + path.substr(path.find_last_of('/'));
+            if (stat(historical.c_str(), &st) == 0)
+                return historical;
+            if (const auto* legacy = wo_legacy_state(slot); legacy && *legacy)
+                return legacy;
+        }
+#endif
+        return path;
+    }
     void LoadStateSlot(int slot) override
     {
         if (!core_)
             return;
-        // a state made with another disc in gets that disc first
-        const std::string path = StatePath(slot);
+        loaded = false;
+        const std::string path = SlotStatePath(slot);
         if (FILE *file = std::fopen((path + ".disc").c_str(), "rb"))
         {
             char buffer[1024] = {0};
@@ -105,12 +139,10 @@ public:
             const std::string disc(buffer, length);
             struct stat st;
             if (!disc.empty() && disc != NormalizeDiscPath(core_->CurrentDiscPath()) &&
-                stat(disc.c_str(), &st) == 0)
-            {
-                core_->InsertDiscNow(disc);
-            }
+                (stat(disc.c_str(), &st) != 0 || !core_->InsertDiscNow(disc)))
+                return;
         }
-        core_->LoadState(path);
+        loaded = core_->LoadState(path);
     }
     void SwapDisc(const std::string &path) override
     {
@@ -144,7 +176,11 @@ public:
 private:
     std::string StatePath(int slot) const
     {
+#ifdef WOPLAY_TICO
+        const std::string romPath = wo_storage_rom();
+#else
         const std::string romPath = core_ ? core_->GetGamePath() : std::string();
+#endif
 
         // Game name = basename without extension.
         std::string name = romPath;
@@ -335,6 +371,21 @@ uint64_t PadBitFor(const std::string &name)
     return 0;
 }
 
+uint64_t BindingMask(std::string value)
+{
+    if (const auto end = value.find('|'); end != std::string::npos) value.resize(end);
+    uint64_t mask = 0;
+    for (size_t start = 0;;)
+    {
+        const auto end = value.find('+', start);
+        const auto bit = PadBitFor(value.substr(start, end - start));
+        if (!bit) return 0;
+        mask |= bit;
+        if (end == std::string::npos) return mask;
+        start = end + 1;
+    }
+}
+
 // Input > button mapping: each pad input with the Switch button it sits on
 // by default. Flycast reads the RetroPad by name on the Dreamcast (RetroPad
 // B is the Dreamcast A) and by number on NAOMI / Atomiswave (RetroPad B is
@@ -409,7 +460,7 @@ bool FlycastRuntime::Configure(const LaunchInfo &launch)
             fromLibrary_ = true;
     titleArg_ = launch.title;
     TicoConfig::SetSlug(launch.argc > 3 && launch.argv[3] ? launch.argv[3] : "", romPath_);
-    isArcade_ = IsArcadePath(romPath_);
+    isArcade_ = TicoConfig::Slug() == "naomi" || TicoConfig::Slug() == "atomiswave" || IsArcadePath(romPath_);
     return true;
 }
 
@@ -620,6 +671,18 @@ bool FlycastRuntime::InitOverlay(const std::string &romPath)
         if (current.size() >= 2 && current.front() == '"' && current.back() == '"')
             current = current.substr(1, current.size() - 2);
         current = NormalizeDiscPath(current);
+#ifdef WOPLAY_TICO
+        if (wo_disc_explicit())
+        {
+            for (unsigned i = 0; const char* file = wo_disc_path(i); ++i)
+            {
+                const std::string path = NormalizeDiscPath(file);
+                entries.push_back({path.substr(path.find_last_of('/')+1), path == current});
+                discPaths_.push_back(path);
+            }
+            return entries;
+        }
+#endif
         for (const DiscEntry &disc : ScanDiscs(NormalizeDiscPath(game)))
         {
             entries.push_back({disc.displayName, disc.romPath == current});
@@ -694,6 +757,23 @@ void FlycastRuntime::ApplySettingsToCore()
 {
     if (!core_)
         return;
+    const auto* mappings = isArcade_ ? kArcadeMappings : kDreamcastMappings;
+    const auto count = isArcade_ ? std::size(kArcadeMappings) : std::size(kDreamcastMappings);
+    for (unsigned port = 0; port < MaxPlayers; ++port)
+    {
+        const auto prefix = port ? "p" + std::to_string(port+1) + "_" : std::string();
+        for (size_t i = 0; i < count; ++i)
+        {
+            const auto& m = mappings[i];
+            buttonMasks_[port][m.retroId] = BindingMask(OverlayConfig::GetConfigValue(prefix + m.key, m.fallback));
+        }
+    }
+#ifdef WOPLAY_TICO
+    menuMask_ = BindingMask(wo_option("menu_hotkey","ZL+ZR"));
+    saveMask_ = BindingMask(wo_option("quick_save_hotkey","StickR+A"));
+    loadMask_ = BindingMask(wo_option("quick_load_hotkey","StickR+B"));
+    shotMask_ = BindingMask(wo_option("screenshot_hotkey","None"));
+#endif
     OverlayConfig::ApplyToCore([this](const std::string &key, const std::string &value) {
         core_->SetOption(key, value);
     });
@@ -723,6 +803,10 @@ void FlycastRuntime::OpenMenu()
 {
     if (!overlayReady_ || menuOpen_)
         return;
+#ifdef WOPLAY_TICO
+    for (int i=0; overlayHost_ && i<OverlayUI::kAutoStateSlot; ++i)
+        flycast_menu::slotImages[i] = overlayHost_->StateSlotExists(i) ? overlayHost_->SlotStatePath(i) + ".png" : "";
+#endif
     menuOpen_ = true;
     TicoCore::StopRumble(); // the game is paused
     navHeldPrev_ = 0;
@@ -736,6 +820,7 @@ void FlycastRuntime::CloseMenu()
     if (!menuOpen_)
         return;
     menuOpen_ = false;
+    blockUntilRelease_ = true;
     ImGuiOverlay::SetVisible(false);
 }
 
@@ -882,17 +967,17 @@ void FlycastRuntime::RunMenuAction()
     {
         const int slot = OverlayUI::GetStateSlotForAction(action);
         overlayHost_->SaveStateSlot(slot - 1);
-        OverlayUI::ShowToast(TrFormat("emulator_state_saved", slot));
+        overlayHost_->NotifyState(true, slot);
         CloseMenu();
     }
     else if (OverlayUI::IsLoadStateAction(action) && overlayHost_)
     {
         const int slot = OverlayUI::GetStateSlotForAction(action);
         overlayHost_->LoadStateSlot(slot - 1);
-        if (slot == OverlayUI::kAutoStateSlot)
+        if (overlayHost_->loaded && slot == OverlayUI::kAutoStateSlot)
             OverlayUI::ShowToast(SwitchFrontend::OverlayTranslation::tr("emulator_auto_loaded"));
         else
-            OverlayUI::ShowToast(TrFormat("emulator_state_loaded", slot));
+            overlayHost_->NotifyState(false, slot);
         CloseMenu();
     }
 }
@@ -920,23 +1005,6 @@ void FlycastRuntime::ApplyCoreInput(const FrameInput &input)
 
     core_->ClearInputs();
 
-    // Resolve the mapping once per frame; every port shares it.
-    struct ResolvedMapping
-    {
-        uint64_t bit;
-        unsigned retroId;
-    };
-    ResolvedMapping mappings[std::size(kArcadeMappings)];
-    size_t mappingCount = 0;
-    if (isArcade_)
-        for (const ButtonMapping &mapping : kArcadeMappings)
-            mappings[mappingCount++] = {PadBitFor(OverlayConfig::GetConfigValue(mapping.key, mapping.fallback)),
-                                        mapping.retroId};
-    else
-        for (const ButtonMapping &mapping : kDreamcastMappings)
-            mappings[mappingCount++] = {PadBitFor(OverlayConfig::GetConfigValue(mapping.key, mapping.fallback)),
-                                        mapping.retroId};
-
     for (unsigned port = 0; port < MaxPlayers; ++port)
     {
         const PlayerInput &player = input.players[port];
@@ -944,12 +1012,18 @@ void FlycastRuntime::ApplyCoreInput(const FrameInput &input)
 
         // Several pad inputs may share a Switch button, so only ever press.
         uint32_t pressed = 0; // RetroPad ids, as bits
-        for (size_t i = 0; i < mappingCount; ++i)
-            if (b & mappings[i].bit)
+        const auto* mappings = isArcade_ ? kArcadeMappings : kDreamcastMappings;
+        const auto count = isArcade_ ? std::size(kArcadeMappings) : std::size(kDreamcastMappings);
+        for (size_t i = 0; i < count; ++i)
+        {
+            const unsigned id = mappings[i].retroId;
+            const auto mask = buttonMasks_[port][id];
+            if (mask && (b & mask) == mask)
             {
-                core_->SetInputState(port, mappings[i].retroId, true);
-                pressed |= 1u << mappings[i].retroId;
+                core_->SetInputState(port, id, true);
+                pressed |= 1u << id;
             }
+        }
         auto down = [&](unsigned retroId) { return (pressed & (1u << retroId)) != 0; };
 
         core_->SetAnalogState(port, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, player.leftStickX);
@@ -1003,9 +1077,47 @@ void FlycastRuntime::HandleInput(const FrameInput &input)
                 core_->SetPortConnected(port, portConnected_[port]);
             }
 
-    // Start+Select only ever opens the menu; B closes it. While the combo is
-    // held it is kept from the game.
+    if (blockUntilRelease_)
+    {
+        if (core_) core_->ClearInputs();
+        blockUntilRelease_ = input.buttons != 0;
+        return;
+    }
+#ifdef WOPLAY_TICO
+    const auto hotkey = [&](uint64_t mask) {
+        return (input.buttons & mask) == mask && (input.pressed & mask) != 0;
+    };
+    const bool comboDown = hotkey(menuMask_);
+    if (!menuOpen_ && overlayHost_ && !comboDown)
+    {
+        if (hotkey(shotMask_))
+        {
+            std::vector<uint8_t> rgba;
+            uint32_t w = 0, h = 0;
+            const std::string dir = std::string(wo_screenshot_dir()) + "/";
+            TicoConfig::MakeDirs(dir);
+            const auto file = dir + "shot-" + std::to_string(std::time(nullptr)) + "-" + std::to_string(SDL_GetTicks()) + ".png";
+            const bool ok = TicoVulkan::CaptureGameImage(1920,1080,rgba,w,h) &&
+                stbi_write_png(file.c_str(),int(w),int(h),4,rgba.data(),int(w)*4);
+            OverlayUI::ShowToast(SwitchFrontend::OverlayTranslation::tr(ok ? "wo_shot" : "wo_shot_failed"));
+            blockUntilRelease_ = true;
+            core_->ClearInputs();
+            return;
+        }
+        const bool save = hotkey(saveMask_);
+        if (!core_->IsHardcoreActive() && (save || hotkey(loadMask_)))
+        {
+            if (save) overlayHost_->SaveStateSlot(0);
+            else overlayHost_->LoadStateSlot(0);
+            overlayHost_->NotifyState(save, 1);
+            blockUntilRelease_ = true;
+            core_->ClearInputs();
+            return;
+        }
+    }
+#else
     const bool comboDown = (input.buttons & Pad_Start) && (input.buttons & Pad_Select);
+#endif
     if (comboDown && !menuOpen_)
         OpenMenu();
     const bool consumed = FeedMenu(input) || comboDown;
@@ -1104,10 +1216,17 @@ void FlycastRuntime::Shutdown()
     LOG_INFO("HOME", "Shutting down");
     // the state the game is left in goes to the auto slot (listed first in
     // Load State), whatever closed it: Exit, Restart or HOME
+    TicoVulkan::WaitIdle();
+#ifdef WOPLAY_TICO
+    if (std::string(wo_option("auto_save_on_exit","disabled")) == "enabled")
+#endif
     if (overlayHost_ && overlayHost_->IsGameLoaded())
         overlayHost_->SaveStateSlot(OverlayUI::kAutoStateSlot - 1);
     FlycastShaders::Shutdown();
     ShutdownOverlay();
+#ifdef WOPLAY_TICO
+    wo_glass_shutdown();
+#endif
     core_.reset();
     TicoCore::StopRumble();
     TicoVulkan::Shutdown();

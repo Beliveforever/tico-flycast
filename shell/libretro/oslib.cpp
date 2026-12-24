@@ -16,11 +16,17 @@
     You should have received a copy of the GNU General Public License
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
  */
+#ifdef WOPLAY_TICO
+#include "../../woplay-sdk/tools/cores/native/native_game.h"
+#endif
 #include "oslib/oslib.h"
 #include "stdclass.h"
 #include "file/file_path.h"
 #include "oslib/i18n.h"
 #include <cctype>
+#ifdef WOPLAY_DESKTOP_BIOS
+#include <filesystem>
+#endif
 #include <sys/stat.h>
 #include <vector>
 #ifndef _WIN32
@@ -42,12 +48,33 @@ unsigned retro_disc_count();
 namespace hostfs
 {
 
+#if defined(WOPLAY_TICO) || defined(WOPLAY_DESKTOP_BIOS)
+static std::string writableRoot(bool cards = false)
+{
+#ifdef WOPLAY_TICO
+    return cards ? wo_platform_save_dir() : wo_system_dir();
+#else
+    const auto* dir = _wgetenv(cards ? L"WOPLAY_FLYCAST_SHARED" : L"WOPLAY_FLYCAST_SYSTEM");
+    return dir ? std::filesystem::path(dir).generic_u8string() : std::string(vmu_dir_no_slash);
+#endif
+}
+#endif
+
 // A game on several discs shares one VMU, named after the game without its
 // disc tag ("Grandia II (USA) (Disc 2)" -> "Grandia II (USA)"; an .m3u's own
 // name), so a save made on disc 1 is there on disc 2. Empty for a single disc.
 static std::string sharedDiscName()
 {
 	std::string name = content_name;
+#ifdef WOPLAY_TICO
+    // A merged game can have unrelated file names and no "(Disc N)" suffix.
+    const bool multi = wo_disc_explicit() && wo_disc_path(1);
+    if (multi) {
+        name = wo_storage_rom();
+        name.erase(0, name.find_last_of("/\\") + 1);
+        if (const auto dot = name.rfind('.'); dot != std::string::npos) name.resize(dot);
+    }
+#endif
 	std::string lower = name;
 	for (char &c : lower)
 		c = (char)std::tolower((unsigned char)c);
@@ -63,6 +90,9 @@ static std::string sharedDiscName()
 		name.erase(start, close == std::string::npos ? std::string::npos : close + 1 - start);
 		return name;
 	}
+#ifdef WOPLAY_TICO
+    if (multi) return name;
+#endif
 	return retro_disc_count() > 1 ? name : std::string();
 }
 
@@ -137,7 +167,13 @@ std::string getVmuPath(const std::string& port, bool save)
 		return vmuDir + std::string(content_name) + "." + port + ".bin";
 	}
 	else {
-		return std::string(game_dir_no_slash) + std::string(PATH_DEFAULT_SLASH()) + "vmu_save_" + port + ".bin";
+        const auto filename = "vmu_save_" + port + ".bin";
+        const auto old = std::string(game_dir_no_slash) + PATH_DEFAULT_SLASH() + filename;
+#if defined(WOPLAY_TICO) || defined(WOPLAY_DESKTOP_BIOS)
+        const auto path = writableRoot(true) + "/" + filename;
+        if (save || file_exists(path.c_str()) || !file_exists(old.c_str())) return path;
+#endif
+        return old;
 	}
 }
 
@@ -210,12 +246,18 @@ std::string getSavestatePath(int index, bool writable)
 
 std::string getShaderCachePath(const std::string& filename)
 {
-	return std::string(game_dir_no_slash) + std::string(PATH_DEFAULT_SLASH()) + filename;
+#if defined(WOPLAY_TICO) || defined(WOPLAY_DESKTOP_BIOS)
+    return writableRoot() + "/" + filename;
+#else
+    return std::string(game_dir_no_slash) + std::string(PATH_DEFAULT_SLASH()) + filename;
+#endif
 }
 
 std::string getTextureLoadPath(const std::string& gameId)
 {
-#ifdef USE_TICO
+#if defined(WOPLAY_TICO) || defined(WOPLAY_DESKTOP_BIOS)
+    return writableRoot() + "/textures/" + gameId + PATH_DEFAULT_SLASH();
+#elif defined(USE_TICO)
 	return std::string(game_dir_no_slash) + "/textures/" + gameId + PATH_DEFAULT_SLASH();
 #else
 	return std::string(retro_get_system_directory()) + "/dc/textures/"
@@ -225,8 +267,11 @@ std::string getTextureLoadPath(const std::string& gameId)
 
 std::string getTextureDumpPath()
 {
-	return std::string(game_dir_no_slash) + std::string(PATH_DEFAULT_SLASH())
-			+ "texdump" + std::string(PATH_DEFAULT_SLASH());
+#if defined(WOPLAY_TICO) || defined(WOPLAY_DESKTOP_BIOS)
+    return writableRoot() + "/texdump/";
+#else
+    return std::string(game_dir_no_slash) + "/texdump/";
+#endif
 }
 
 std::string getScreenshotsPath()

@@ -88,6 +88,9 @@ private:
 
     // Quick menu
     bool menuOpen_ = false;
+    bool blockUntilRelease_ = false;
+    uint64_t buttonMasks_[MaxPlayers][16]{};
+    uint64_t menuMask_=0, saveMask_=0, loadMask_=0, shotMask_=0;
     std::vector<std::string> discPaths_;   // Change Disc rows, in menu order
     std::array<ImTextureID, 6> slotPictures_{}; // Save/Load State pictures, slots 1-6
     uint64_t navHeldPrev_ = 0;             // directional hold-repeat

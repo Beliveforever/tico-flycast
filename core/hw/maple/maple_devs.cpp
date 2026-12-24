@@ -457,10 +457,12 @@ struct maple_sega_vmu: maple_base
 			}
 			else if (rfile != nullptr)
 			{
-				// VMU file is being renamed so save it fully now
-				// and delete the old file
-				if (fullSave())
-					nowide::remove(rpath.c_str());
+#if defined(WOPLAY_TICO) || defined(WOPLAY_DESKTOP_BIOS)
+                // Another registered disc or player may still use the original VMU.
+                fullSave();
+#else
+                if (fullSave()) nowide::remove(rpath.c_str());
+#endif
 			}
         }
 

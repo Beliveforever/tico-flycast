@@ -2242,7 +2242,7 @@ bool retro_load_game(const struct retro_game_info *game)
 	if (!(environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &dir) && dir))
 		dir = game_dir;
 
-#ifdef USE_TICO
+#if defined(USE_TICO) || defined(WOPLAY_DESKTOP_BIOS)
 	// tico passes the module's BIOS directory itself (<system>/flycast/),
 	// the same one its BIOS check reads, so don't nest dc/ under it.
 	snprintf(game_dir_no_slash, sizeof(game_dir_no_slash), "%s", dir);

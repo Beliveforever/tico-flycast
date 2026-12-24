@@ -61,45 +61,6 @@ inline bool SameContents(const std::string &path, const void *data, size_t size)
            std::equal(current.begin(), current.end(), (const unsigned char *)data);
 }
 
-/// Moves @p path to backups/<name>.1, shifting older backups up and dropping
-/// the one past @p keep. With keep 0 the file is just removed.
-inline void Rotate(const std::string &path, int keep)
-{
-    if (keep <= 0)
-    {
-        remove(path.c_str());
-        return;
-    }
-    MakeBackupDir(path);
-    remove(BackupPath(path, keep).c_str());
-    for (int n = keep - 1; n >= 1; --n)
-        rename(BackupPath(path, n).c_str(), BackupPath(path, n + 1).c_str());
-    rename(path.c_str(), BackupPath(path, 1).c_str());
-}
-
-/// Writes @p data to @p path safely, keeping @p keep earlier versions.
-inline bool Write(const std::string &path, const void *data, size_t size, int keep)
-{
-    if (Exists(path) && SameContents(path, data, size))
-        return true;
-    const std::string tmp = path + ".tmp";
-    FILE *fp = fopen(tmp.c_str(), "wb");
-    if (!fp)
-        return false;
-    bool ok = fwrite(data, 1, size, fp) == size;
-    ok = fflush(fp) == 0 && ok;
-    fsync(fileno(fp)); // best effort: not every filesystem driver has it
-    ok = fclose(fp) == 0 && ok;
-    if (!ok)
-    {
-        remove(tmp.c_str()); // the old file is untouched
-        return false;
-    }
-    if (Exists(path))
-        Rotate(path, keep);
-    return rename(tmp.c_str(), path.c_str()) == 0;
-}
-
 /// Copies @p path into its backups (for a file the core keeps open and writes
 /// in place), unless the newest backup already matches it.
 inline void BackupCopy(const std::string &path, int keep)
@@ -118,6 +79,48 @@ inline void BackupCopy(const std::string &path, int keep)
         fwrite(data.data(), 1, data.size(), fp);
         fclose(fp);
     }
+}
+
+/// Writes @p data to @p path safely, keeping @p keep earlier versions.
+inline bool Write(const std::string &path, const void *data, size_t size, int keep)
+{
+    if (keep > 1 && Exists(path) && SameContents(path, data, size))
+        return true;
+    const std::string tmp = path + ".tmp";
+    FILE *fp = fopen(tmp.c_str(), "wb");
+    if (!fp)
+        return false;
+    bool ok = fwrite(data, 1, size, fp) == size;
+    ok = fflush(fp) == 0 && ok;
+    fsync(fileno(fp)); // best effort: not every filesystem driver has it
+    ok = fclose(fp) == 0 && ok;
+    if (!ok)
+    {
+        remove(tmp.c_str()); // the old file is untouched
+        return false;
+    }
+    // Stay in the same SD directory during replacement, including large snapshots.
+    const std::string prior = path + ".previous";
+    const bool replacing = Exists(path);
+    if (replacing)
+    {
+        if (keep > 1) BackupCopy(path, keep);
+        remove(prior.c_str());
+        if (rename(path.c_str(), prior.c_str()) != 0)
+        {
+            remove(tmp.c_str());
+            return false;
+        }
+    }
+    if (rename(tmp.c_str(), path.c_str()) == 0)
+    {
+        if (keep != 1 && replacing) remove(prior.c_str());
+        return true;
+    }
+    if (replacing)
+        rename(prior.c_str(), path.c_str());
+    remove(tmp.c_str());
+    return false;
 }
 
 } // namespace TicoSafeFile

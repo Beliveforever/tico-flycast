@@ -97,6 +97,12 @@
               "label": "settings_flycast_enable_dsp",
               "type": "bool",
               "default": "enabled"
+            },
+            {
+              "key": "auto_save_on_exit",
+              "type": "bool",
+              "default": "disabled",
+              "label": "settings_flycast_save_exit"
             }
           ]
         },
@@ -420,50 +426,6 @@
               "label": "settings_flycast_fix_upscale_bleeding",
               "type": "bool",
               "default": "enabled"
-            },
-            {
-              "key": "reicast_texupscale",
-              "label": "settings_flycast_texture_upscaling",
-              "type": "enum",
-              "default": "1",
-              "choices": [
-                {
-                  "label": "Off",
-                  "value": "1"
-                },
-                {
-                  "label": "2x",
-                  "value": "2"
-                },
-                {
-                  "label": "4x",
-                  "value": "4"
-                },
-                {
-                  "label": "6x",
-                  "value": "6"
-                }
-              ]
-            },
-            {
-              "key": "reicast_texupscale_max_filtered_texture_size",
-              "label": "settings_flycast_max_upscale_size",
-              "type": "enum",
-              "default": "256",
-              "choices": [
-                {
-                  "label": "256",
-                  "value": "256"
-                },
-                {
-                  "label": "512",
-                  "value": "512"
-                },
-                {
-                  "label": "1024",
-                  "value": "1024"
-                }
-              ]
             }
           ]
         }
@@ -890,6 +852,35 @@
       "name": "settings_flycast_tab_input",
       "sections": [
         {
+          "title": "settings_flycast_shortcuts",
+          "options": [
+            {
+              "key": "menu_hotkey",
+              "label": "settings_flycast_menu_hotkey",
+              "type": "binding",
+              "default": "ZL+ZR"
+            },
+            {
+              "key": "quick_save_hotkey",
+              "label": "settings_flycast_quick_save_hotkey",
+              "type": "binding",
+              "default": "StickR+A"
+            },
+            {
+              "key": "quick_load_hotkey",
+              "label": "settings_flycast_quick_load_hotkey",
+              "type": "binding",
+              "default": "StickR+B"
+            },
+            {
+              "key": "screenshot_hotkey",
+              "label": "settings_flycast_screenshot_hotkey",
+              "type": "binding",
+              "default": "None"
+            }
+          ]
+        },
+        {
           "title": "settings_flycast_section_input",
           "options": [
             {
@@ -1007,2064 +998,690 @@
           ]
         },
         {
-          "title": "settings_flycast_section_dreamcast_mapping",
+          "title": "settings_flycast_DC1",
           "options": [
             {
               "key": "dc_map_a",
               "label": "settings_flycast_dc_map_a",
-              "type": "enum",
-              "default": "A",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "A"
             },
             {
               "key": "dc_map_b",
               "label": "settings_flycast_dc_map_b",
-              "type": "enum",
-              "default": "B",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "B"
             },
             {
               "key": "dc_map_x",
               "label": "settings_flycast_dc_map_x",
-              "type": "enum",
-              "default": "X",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "X"
             },
             {
               "key": "dc_map_y",
               "label": "settings_flycast_dc_map_y",
-              "type": "enum",
-              "default": "Y",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Y"
             },
             {
               "key": "dc_map_l_trigger",
               "label": "settings_flycast_dc_map_l_trigger",
-              "type": "enum",
-              "default": "ZL",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "ZL"
             },
             {
               "key": "dc_map_r_trigger",
               "label": "settings_flycast_dc_map_r_trigger",
-              "type": "enum",
-              "default": "ZR",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "ZR"
             },
             {
               "key": "dc_map_start",
               "label": "settings_flycast_dc_map_start",
-              "type": "enum",
-              "default": "Plus",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Plus"
             },
             {
               "key": "dc_map_up",
               "label": "settings_flycast_dc_map_up",
-              "type": "enum",
-              "default": "Up",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Up"
             },
             {
               "key": "dc_map_down",
               "label": "settings_flycast_dc_map_down",
-              "type": "enum",
-              "default": "Down",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Down"
             },
             {
               "key": "dc_map_left",
               "label": "settings_flycast_dc_map_left",
-              "type": "enum",
-              "default": "Left",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Left"
             },
             {
               "key": "dc_map_right",
               "label": "settings_flycast_dc_map_right",
-              "type": "enum",
-              "default": "Right",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Right"
             }
           ]
         },
         {
-          "title": "settings_flycast_section_arcade_mapping",
+          "title": "settings_flycast_Arcade1",
           "options": [
             {
               "key": "arcade_map_button_1",
               "label": "settings_flycast_arcade_map_button_1",
-              "type": "enum",
-              "default": "B",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "B"
             },
             {
               "key": "arcade_map_button_2",
               "label": "settings_flycast_arcade_map_button_2",
-              "type": "enum",
-              "default": "A",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "A"
             },
             {
               "key": "arcade_map_button_3",
               "label": "settings_flycast_arcade_map_button_3",
-              "type": "enum",
-              "default": "R",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "R"
             },
             {
               "key": "arcade_map_button_4",
               "label": "settings_flycast_arcade_map_button_4",
-              "type": "enum",
-              "default": "Y",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Y"
             },
             {
               "key": "arcade_map_button_5",
               "label": "settings_flycast_arcade_map_button_5",
-              "type": "enum",
-              "default": "X",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "X"
             },
             {
               "key": "arcade_map_button_6",
               "label": "settings_flycast_arcade_map_button_6",
-              "type": "enum",
-              "default": "L",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "L"
             },
             {
               "key": "arcade_map_button_7",
               "label": "settings_flycast_arcade_map_button_7",
-              "type": "enum",
-              "default": "ZR",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "ZR"
             },
             {
               "key": "arcade_map_button_8",
               "label": "settings_flycast_arcade_map_button_8",
-              "type": "enum",
-              "default": "ZL",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "ZL"
             },
             {
               "key": "arcade_map_start",
               "label": "settings_flycast_arcade_map_start",
-              "type": "enum",
-              "default": "Plus",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Plus"
             },
             {
               "key": "arcade_map_coin",
               "label": "settings_flycast_arcade_map_coin",
-              "type": "enum",
-              "default": "Minus",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Minus"
             },
             {
               "key": "arcade_map_test",
               "label": "settings_flycast_arcade_map_test",
-              "type": "enum",
-              "default": "StickL",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "StickL"
             },
             {
               "key": "arcade_map_service",
               "label": "settings_flycast_arcade_map_service",
-              "type": "enum",
-              "default": "StickR",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "StickR"
             },
             {
               "key": "arcade_map_up",
               "label": "settings_flycast_arcade_map_up",
-              "type": "enum",
-              "default": "Up",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Up"
             },
             {
               "key": "arcade_map_down",
               "label": "settings_flycast_arcade_map_down",
-              "type": "enum",
-              "default": "Down",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Down"
             },
             {
               "key": "arcade_map_left",
               "label": "settings_flycast_arcade_map_left",
-              "type": "enum",
-              "default": "Left",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Left"
             },
             {
               "key": "arcade_map_right",
               "label": "settings_flycast_arcade_map_right",
-              "type": "enum",
-              "default": "Right",
-              "choices": [
-                {
-                  "label": "A",
-                  "value": "A"
-                },
-                {
-                  "label": "B",
-                  "value": "B"
-                },
-                {
-                  "label": "X",
-                  "value": "X"
-                },
-                {
-                  "label": "Y",
-                  "value": "Y"
-                },
-                {
-                  "label": "L",
-                  "value": "L"
-                },
-                {
-                  "label": "R",
-                  "value": "R"
-                },
-                {
-                  "label": "ZL",
-                  "value": "ZL"
-                },
-                {
-                  "label": "ZR",
-                  "value": "ZR"
-                },
-                {
-                  "label": "Plus",
-                  "value": "Plus"
-                },
-                {
-                  "label": "Minus",
-                  "value": "Minus"
-                },
-                {
-                  "label": "Left stick",
-                  "value": "StickL"
-                },
-                {
-                  "label": "Right stick",
-                  "value": "StickR"
-                },
-                {
-                  "label": "Up",
-                  "value": "Up"
-                },
-                {
-                  "label": "Down",
-                  "value": "Down"
-                },
-                {
-                  "label": "Left",
-                  "value": "Left"
-                },
-                {
-                  "label": "Right",
-                  "value": "Right"
-                },
-                {
-                  "label": "Disabled",
-                  "value": "None"
-                }
-              ]
+              "type": "binding",
+              "default": "Right"
+            }
+          ]
+        },
+        {
+          "title": "settings_flycast_DC2",
+          "options": [
+            {
+              "key": "p2_dc_map_a",
+              "label": "settings_flycast_dc_map_a",
+              "type": "binding",
+              "default": "A"
+            },
+            {
+              "key": "p2_dc_map_b",
+              "label": "settings_flycast_dc_map_b",
+              "type": "binding",
+              "default": "B"
+            },
+            {
+              "key": "p2_dc_map_x",
+              "label": "settings_flycast_dc_map_x",
+              "type": "binding",
+              "default": "X"
+            },
+            {
+              "key": "p2_dc_map_y",
+              "label": "settings_flycast_dc_map_y",
+              "type": "binding",
+              "default": "Y"
+            },
+            {
+              "key": "p2_dc_map_l_trigger",
+              "label": "settings_flycast_dc_map_l_trigger",
+              "type": "binding",
+              "default": "ZL"
+            },
+            {
+              "key": "p2_dc_map_r_trigger",
+              "label": "settings_flycast_dc_map_r_trigger",
+              "type": "binding",
+              "default": "ZR"
+            },
+            {
+              "key": "p2_dc_map_start",
+              "label": "settings_flycast_dc_map_start",
+              "type": "binding",
+              "default": "Plus"
+            },
+            {
+              "key": "p2_dc_map_up",
+              "label": "settings_flycast_dc_map_up",
+              "type": "binding",
+              "default": "Up"
+            },
+            {
+              "key": "p2_dc_map_down",
+              "label": "settings_flycast_dc_map_down",
+              "type": "binding",
+              "default": "Down"
+            },
+            {
+              "key": "p2_dc_map_left",
+              "label": "settings_flycast_dc_map_left",
+              "type": "binding",
+              "default": "Left"
+            },
+            {
+              "key": "p2_dc_map_right",
+              "label": "settings_flycast_dc_map_right",
+              "type": "binding",
+              "default": "Right"
+            }
+          ]
+        },
+        {
+          "title": "settings_flycast_Arcade2",
+          "options": [
+            {
+              "key": "p2_arcade_map_button_1",
+              "label": "settings_flycast_arcade_map_button_1",
+              "type": "binding",
+              "default": "B"
+            },
+            {
+              "key": "p2_arcade_map_button_2",
+              "label": "settings_flycast_arcade_map_button_2",
+              "type": "binding",
+              "default": "A"
+            },
+            {
+              "key": "p2_arcade_map_button_3",
+              "label": "settings_flycast_arcade_map_button_3",
+              "type": "binding",
+              "default": "R"
+            },
+            {
+              "key": "p2_arcade_map_button_4",
+              "label": "settings_flycast_arcade_map_button_4",
+              "type": "binding",
+              "default": "Y"
+            },
+            {
+              "key": "p2_arcade_map_button_5",
+              "label": "settings_flycast_arcade_map_button_5",
+              "type": "binding",
+              "default": "X"
+            },
+            {
+              "key": "p2_arcade_map_button_6",
+              "label": "settings_flycast_arcade_map_button_6",
+              "type": "binding",
+              "default": "L"
+            },
+            {
+              "key": "p2_arcade_map_button_7",
+              "label": "settings_flycast_arcade_map_button_7",
+              "type": "binding",
+              "default": "ZR"
+            },
+            {
+              "key": "p2_arcade_map_button_8",
+              "label": "settings_flycast_arcade_map_button_8",
+              "type": "binding",
+              "default": "ZL"
+            },
+            {
+              "key": "p2_arcade_map_start",
+              "label": "settings_flycast_arcade_map_start",
+              "type": "binding",
+              "default": "Plus"
+            },
+            {
+              "key": "p2_arcade_map_coin",
+              "label": "settings_flycast_arcade_map_coin",
+              "type": "binding",
+              "default": "Minus"
+            },
+            {
+              "key": "p2_arcade_map_test",
+              "label": "settings_flycast_arcade_map_test",
+              "type": "binding",
+              "default": "StickL"
+            },
+            {
+              "key": "p2_arcade_map_service",
+              "label": "settings_flycast_arcade_map_service",
+              "type": "binding",
+              "default": "StickR"
+            },
+            {
+              "key": "p2_arcade_map_up",
+              "label": "settings_flycast_arcade_map_up",
+              "type": "binding",
+              "default": "Up"
+            },
+            {
+              "key": "p2_arcade_map_down",
+              "label": "settings_flycast_arcade_map_down",
+              "type": "binding",
+              "default": "Down"
+            },
+            {
+              "key": "p2_arcade_map_left",
+              "label": "settings_flycast_arcade_map_left",
+              "type": "binding",
+              "default": "Left"
+            },
+            {
+              "key": "p2_arcade_map_right",
+              "label": "settings_flycast_arcade_map_right",
+              "type": "binding",
+              "default": "Right"
+            }
+          ]
+        },
+        {
+          "title": "settings_flycast_DC3",
+          "options": [
+            {
+              "key": "p3_dc_map_a",
+              "label": "settings_flycast_dc_map_a",
+              "type": "binding",
+              "default": "A"
+            },
+            {
+              "key": "p3_dc_map_b",
+              "label": "settings_flycast_dc_map_b",
+              "type": "binding",
+              "default": "B"
+            },
+            {
+              "key": "p3_dc_map_x",
+              "label": "settings_flycast_dc_map_x",
+              "type": "binding",
+              "default": "X"
+            },
+            {
+              "key": "p3_dc_map_y",
+              "label": "settings_flycast_dc_map_y",
+              "type": "binding",
+              "default": "Y"
+            },
+            {
+              "key": "p3_dc_map_l_trigger",
+              "label": "settings_flycast_dc_map_l_trigger",
+              "type": "binding",
+              "default": "ZL"
+            },
+            {
+              "key": "p3_dc_map_r_trigger",
+              "label": "settings_flycast_dc_map_r_trigger",
+              "type": "binding",
+              "default": "ZR"
+            },
+            {
+              "key": "p3_dc_map_start",
+              "label": "settings_flycast_dc_map_start",
+              "type": "binding",
+              "default": "Plus"
+            },
+            {
+              "key": "p3_dc_map_up",
+              "label": "settings_flycast_dc_map_up",
+              "type": "binding",
+              "default": "Up"
+            },
+            {
+              "key": "p3_dc_map_down",
+              "label": "settings_flycast_dc_map_down",
+              "type": "binding",
+              "default": "Down"
+            },
+            {
+              "key": "p3_dc_map_left",
+              "label": "settings_flycast_dc_map_left",
+              "type": "binding",
+              "default": "Left"
+            },
+            {
+              "key": "p3_dc_map_right",
+              "label": "settings_flycast_dc_map_right",
+              "type": "binding",
+              "default": "Right"
+            }
+          ]
+        },
+        {
+          "title": "settings_flycast_Arcade3",
+          "options": [
+            {
+              "key": "p3_arcade_map_button_1",
+              "label": "settings_flycast_arcade_map_button_1",
+              "type": "binding",
+              "default": "B"
+            },
+            {
+              "key": "p3_arcade_map_button_2",
+              "label": "settings_flycast_arcade_map_button_2",
+              "type": "binding",
+              "default": "A"
+            },
+            {
+              "key": "p3_arcade_map_button_3",
+              "label": "settings_flycast_arcade_map_button_3",
+              "type": "binding",
+              "default": "R"
+            },
+            {
+              "key": "p3_arcade_map_button_4",
+              "label": "settings_flycast_arcade_map_button_4",
+              "type": "binding",
+              "default": "Y"
+            },
+            {
+              "key": "p3_arcade_map_button_5",
+              "label": "settings_flycast_arcade_map_button_5",
+              "type": "binding",
+              "default": "X"
+            },
+            {
+              "key": "p3_arcade_map_button_6",
+              "label": "settings_flycast_arcade_map_button_6",
+              "type": "binding",
+              "default": "L"
+            },
+            {
+              "key": "p3_arcade_map_button_7",
+              "label": "settings_flycast_arcade_map_button_7",
+              "type": "binding",
+              "default": "ZR"
+            },
+            {
+              "key": "p3_arcade_map_button_8",
+              "label": "settings_flycast_arcade_map_button_8",
+              "type": "binding",
+              "default": "ZL"
+            },
+            {
+              "key": "p3_arcade_map_start",
+              "label": "settings_flycast_arcade_map_start",
+              "type": "binding",
+              "default": "Plus"
+            },
+            {
+              "key": "p3_arcade_map_coin",
+              "label": "settings_flycast_arcade_map_coin",
+              "type": "binding",
+              "default": "Minus"
+            },
+            {
+              "key": "p3_arcade_map_test",
+              "label": "settings_flycast_arcade_map_test",
+              "type": "binding",
+              "default": "StickL"
+            },
+            {
+              "key": "p3_arcade_map_service",
+              "label": "settings_flycast_arcade_map_service",
+              "type": "binding",
+              "default": "StickR"
+            },
+            {
+              "key": "p3_arcade_map_up",
+              "label": "settings_flycast_arcade_map_up",
+              "type": "binding",
+              "default": "Up"
+            },
+            {
+              "key": "p3_arcade_map_down",
+              "label": "settings_flycast_arcade_map_down",
+              "type": "binding",
+              "default": "Down"
+            },
+            {
+              "key": "p3_arcade_map_left",
+              "label": "settings_flycast_arcade_map_left",
+              "type": "binding",
+              "default": "Left"
+            },
+            {
+              "key": "p3_arcade_map_right",
+              "label": "settings_flycast_arcade_map_right",
+              "type": "binding",
+              "default": "Right"
+            }
+          ]
+        },
+        {
+          "title": "settings_flycast_DC4",
+          "options": [
+            {
+              "key": "p4_dc_map_a",
+              "label": "settings_flycast_dc_map_a",
+              "type": "binding",
+              "default": "A"
+            },
+            {
+              "key": "p4_dc_map_b",
+              "label": "settings_flycast_dc_map_b",
+              "type": "binding",
+              "default": "B"
+            },
+            {
+              "key": "p4_dc_map_x",
+              "label": "settings_flycast_dc_map_x",
+              "type": "binding",
+              "default": "X"
+            },
+            {
+              "key": "p4_dc_map_y",
+              "label": "settings_flycast_dc_map_y",
+              "type": "binding",
+              "default": "Y"
+            },
+            {
+              "key": "p4_dc_map_l_trigger",
+              "label": "settings_flycast_dc_map_l_trigger",
+              "type": "binding",
+              "default": "ZL"
+            },
+            {
+              "key": "p4_dc_map_r_trigger",
+              "label": "settings_flycast_dc_map_r_trigger",
+              "type": "binding",
+              "default": "ZR"
+            },
+            {
+              "key": "p4_dc_map_start",
+              "label": "settings_flycast_dc_map_start",
+              "type": "binding",
+              "default": "Plus"
+            },
+            {
+              "key": "p4_dc_map_up",
+              "label": "settings_flycast_dc_map_up",
+              "type": "binding",
+              "default": "Up"
+            },
+            {
+              "key": "p4_dc_map_down",
+              "label": "settings_flycast_dc_map_down",
+              "type": "binding",
+              "default": "Down"
+            },
+            {
+              "key": "p4_dc_map_left",
+              "label": "settings_flycast_dc_map_left",
+              "type": "binding",
+              "default": "Left"
+            },
+            {
+              "key": "p4_dc_map_right",
+              "label": "settings_flycast_dc_map_right",
+              "type": "binding",
+              "default": "Right"
+            }
+          ]
+        },
+        {
+          "title": "settings_flycast_Arcade4",
+          "options": [
+            {
+              "key": "p4_arcade_map_button_1",
+              "label": "settings_flycast_arcade_map_button_1",
+              "type": "binding",
+              "default": "B"
+            },
+            {
+              "key": "p4_arcade_map_button_2",
+              "label": "settings_flycast_arcade_map_button_2",
+              "type": "binding",
+              "default": "A"
+            },
+            {
+              "key": "p4_arcade_map_button_3",
+              "label": "settings_flycast_arcade_map_button_3",
+              "type": "binding",
+              "default": "R"
+            },
+            {
+              "key": "p4_arcade_map_button_4",
+              "label": "settings_flycast_arcade_map_button_4",
+              "type": "binding",
+              "default": "Y"
+            },
+            {
+              "key": "p4_arcade_map_button_5",
+              "label": "settings_flycast_arcade_map_button_5",
+              "type": "binding",
+              "default": "X"
+            },
+            {
+              "key": "p4_arcade_map_button_6",
+              "label": "settings_flycast_arcade_map_button_6",
+              "type": "binding",
+              "default": "L"
+            },
+            {
+              "key": "p4_arcade_map_button_7",
+              "label": "settings_flycast_arcade_map_button_7",
+              "type": "binding",
+              "default": "ZR"
+            },
+            {
+              "key": "p4_arcade_map_button_8",
+              "label": "settings_flycast_arcade_map_button_8",
+              "type": "binding",
+              "default": "ZL"
+            },
+            {
+              "key": "p4_arcade_map_start",
+              "label": "settings_flycast_arcade_map_start",
+              "type": "binding",
+              "default": "Plus"
+            },
+            {
+              "key": "p4_arcade_map_coin",
+              "label": "settings_flycast_arcade_map_coin",
+              "type": "binding",
+              "default": "Minus"
+            },
+            {
+              "key": "p4_arcade_map_test",
+              "label": "settings_flycast_arcade_map_test",
+              "type": "binding",
+              "default": "StickL"
+            },
+            {
+              "key": "p4_arcade_map_service",
+              "label": "settings_flycast_arcade_map_service",
+              "type": "binding",
+              "default": "StickR"
+            },
+            {
+              "key": "p4_arcade_map_up",
+              "label": "settings_flycast_arcade_map_up",
+              "type": "binding",
+              "default": "Up"
+            },
+            {
+              "key": "p4_arcade_map_down",
+              "label": "settings_flycast_arcade_map_down",
+              "type": "binding",
+              "default": "Down"
+            },
+            {
+              "key": "p4_arcade_map_left",
+              "label": "settings_flycast_arcade_map_left",
+              "type": "binding",
+              "default": "Left"
+            },
+            {
+              "key": "p4_arcade_map_right",
+              "label": "settings_flycast_arcade_map_right",
+              "type": "binding",
+              "default": "Right"
             }
           ]
         }

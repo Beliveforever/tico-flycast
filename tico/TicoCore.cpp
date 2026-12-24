@@ -1,3 +1,6 @@
+#ifdef WOPLAY_TICO
+#include "../woplay-sdk/tools/cores/native/native_game.h"
+#endif
 /// @file TicoCore.cpp
 /// @brief Simplified libretro frontend for Flycast with tico overlay
 /// Based on LibretroCoreStatic.cpp but stripped of multi-core switching
@@ -438,9 +441,15 @@ void SetSlug(const std::string &launchSlug, const std::string &romPath)
 
 const std::string &Slug() { return s_slug; }
 
+#ifdef WOPLAY_TICO
+std::string SystemPath() { return std::string(wo_bios_dir()) + "/"; }
+std::string SavesPath() { return std::string(wo_save_dir()) + "/"; }
+std::string StatesPath() { return std::string(wo_state_dir()) + "/"; }
+#else
 std::string SystemPath() { return ContentRoot("tico_system_path", "sdmc:/tico/system/") + "flycast/"; }
 std::string SavesPath() { return tico::UserContentRoot(ContentRoot("tico_saves_path", "sdmc:/tico/saves/"), true) + s_slug + "/"; }
 std::string StatesPath() { return tico::UserContentRoot(ContentRoot("tico_states_path", "sdmc:/tico/states/"), false) + s_slug + "/"; }
+#endif
 
 void MakeDirs(const std::string &path)
 {
@@ -661,36 +670,9 @@ bool TicoCore::LoadGame(const std::string &path)
 
     LOG_CORE("LoadGame: Opening file...");
 
-    // Read ROM into memory
-    std::ifstream file(path, std::ios::binary | std::ios::ate);
-    if (!file)
-    {
-        LOG_ERROR("CORE", "LoadGame: Failed to open ROM: %s", path.c_str());
-        return false;
-    }
-
-    std::streamsize size = file.tellg();
-    LOG_CORE("LoadGame: ROM size: %lld bytes", (long long)size);
-    file.seekg(0, std::ios::beg);
-
-    std::vector<char> romData(size);
-    if (!file.read(romData.data(), size))
-    {
-        LOG_ERROR("CORE", "LoadGame: Failed to read ROM data");
-        return false;
-    }
-    LOG_CORE("LoadGame: ROM data read successfully");
-
-    // Load the game
+    // Flycast declares need_fullpath. The disc reader streams sectors on demand.
     struct retro_game_info gameInfo = {};
     gameInfo.path = path.c_str();
-    gameInfo.data = romData.data();
-    gameInfo.size = romData.size();
-
-    LOG_CORE("LoadGame: Calling retro_load_game...");
-    LOG_CORE("  gameInfo.path = %s", gameInfo.path);
-    LOG_CORE("  gameInfo.size = %zu", gameInfo.size);
-    LOG_CORE("  gameInfo.data = %p", gameInfo.data);
 
     // Pre-open a separate disc (own FILE* handles) for RA hashing before the
     // emulator starts. Arcade ROMs have no disc -- they hash by name in
@@ -931,16 +913,16 @@ void TicoCore::SetPortConnected(unsigned port, bool connected)
 // Save States
 //==============================================================================
 
-void TicoCore::SaveState(const std::string &path)
+bool TicoCore::SaveState(const std::string &path)
 {
     if (!m_gameLoaded)
-        return;
+        return false;
 
     size_t size = retro_serialize_size();
     if (size == 0)
     {
         LOG_WARN("CORE", "SaveState: size 0");
-        return;
+        return false;
     }
 
     std::vector<uint8_t> data(size);
@@ -948,10 +930,11 @@ void TicoCore::SaveState(const std::string &path)
 
     if (success)
     {
-        // the slot's previous state stays in backups/ (one level)
+        // Only update the preview and disc marker after the slot is committed.
         if (TicoSafeFile::Write(path, data.data(), size, kStateBackups))
         {
             LOG_CORE("Saved state to %s", path.c_str());
+            return true;
         }
         else
         {
@@ -962,35 +945,36 @@ void TicoCore::SaveState(const std::string &path)
     {
         LOG_ERROR("CORE", "retro_serialize failed");
     }
+    return false;
 }
 
-void TicoCore::LoadState(const std::string &path)
+bool TicoCore::LoadState(const std::string &path)
 {
     if (!m_gameLoaded)
-        return;
+        return false;
 
     FILE *fp = fopen(path.c_str(), "rb");
     if (!fp)
     {
         LOG_WARN("CORE", "LoadState: File not found: %s", path.c_str());
-        return;
+        return false;
     }
 
     fseek(fp, 0, SEEK_END);
-    size_t fileSize = ftell(fp);
+    const long fileSize = ftell(fp);
     fseek(fp, 0, SEEK_SET);
 
-    if (fileSize == 0)
+    if (fileSize <= 0)
     {
         fclose(fp);
-        return;
+        return false;
     }
 
     std::vector<uint8_t> data(fileSize);
     if (fread(data.data(), 1, fileSize, fp) != fileSize)
     {
         fclose(fp);
-        return;
+        return false;
     }
     fclose(fp);
 
@@ -1009,16 +993,13 @@ void TicoCore::LoadState(const std::string &path)
     {
         LOG_CORE("Loaded state from %s", path.c_str());
 
-        // CRITICAL FIX: Run one frame to force display update
-        // The core's DoState does NOT call UpdateDisplay.
-        // This means the GPU's VRAM is restored but the FBO output is stale.
-        LOG_CORE("Running one frame to force display update...");
-        retro_run();
+        // The next frame owns the acquired Vulkan image.
     }
     else
     {
         LOG_ERROR("CORE", "retro_unserialize failed");
     }
+    return success;
 }
 
 //==============================================================================

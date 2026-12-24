@@ -17,6 +17,9 @@
 #include "TicoVulkan.h"
 #include "TicoLogger.h"
 #include "TicoLsfg.h"
+#ifdef WOPLAY_TICO
+#include "../woplay-sdk/tools/cores/native/vulkan_pause.h"
+#endif
 
 #include "imgui.h"
 #include "imgui_impl_vulkan.h"
@@ -102,6 +105,10 @@ bool                s_ready = false;
 bool                s_overlayReady = false;
 vk::DescriptorPool s_overlayDescriptorPool;
 ImDrawData*        s_overlayDrawData = nullptr;
+// The SDK owns this draw list until the next frame. Consume it inside Flycast's
+// overlay pass, after the game blit and before processing menu actions.
+void (*menuDraw)(VkCommandBuffer, void*) = nullptr;
+void* menuData = nullptr;
 retro_vulkan_image s_lastImage{};
 bool               s_lastImageValid = false;
 uint32_t           s_lastImageFrame = 0;
@@ -110,7 +117,7 @@ std::vector<OverlayTextureResource> s_overlayTextures;
 const retro_hw_render_context_negotiation_interface_vulkan* s_negIface = nullptr;
 retro_hw_render_interface_vulkan s_hwIface{};
 
-std::mutex s_queueMutex;
+std::recursive_mutex s_queueMutex;
 
 // Shader chain support: an optional pass over the game image, and what it
 // frees once the GPU is done (DeferDestroy), tagged with the frame it was
@@ -311,6 +318,7 @@ void ShutdownOverlayRendererInternal()
         s_overlayDescriptorPool = nullptr;
     }
 
+    menuDraw = nullptr;
     s_overlayDrawData = nullptr;
 }
 
@@ -877,6 +885,7 @@ bool AcquireSwapImage(PerFrame& f)
 // the screen; its fence still signals, so the slot can be used again.
 void SubmitWithoutPresent(PerFrame& f)
 {
+    menuDraw = nullptr;
     s_overlayDrawData = nullptr;
     f.cmd.end();
 
@@ -896,7 +905,7 @@ void SubmitWithoutPresent(PerFrame& f)
         submit.pSignalSemaphores = &signal;
     }
     {
-        std::lock_guard<std::mutex> guard(s_queueMutex);
+        std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
         s_queue.submit(submit, f.inflightFence);
     }
 
@@ -1052,7 +1061,7 @@ void EndFrame()
         f.cmd.clearColorImage(swapImage, vk::ImageLayout::eTransferDstOptimal, clear, range);
     }
 
-    if (s_overlayReady && s_overlayDrawData && s_overlayDrawData->TotalVtxCount > 0 &&
+    if (s_overlayReady && (menuDraw || (s_overlayDrawData && s_overlayDrawData->TotalVtxCount > 0)) &&
         s_currentImage < s_overlayFramebuffers.size())
     {
         TransitionLayout(f.cmd, swapImage,
@@ -1072,8 +1081,11 @@ void EndFrame()
         {
             // Font glyphs drawn for the first time are uploaded here, on the
             // queue the core also submits to from its render thread.
-            std::lock_guard<std::mutex> guard(s_queueMutex);
-            ImGui_ImplVulkan_RenderDrawData(s_overlayDrawData, static_cast<VkCommandBuffer>(f.cmd));
+            std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
+            if (menuDraw)
+                menuDraw(static_cast<VkCommandBuffer>(f.cmd), menuData);
+            else
+                ImGui_ImplVulkan_RenderDrawData(s_overlayDrawData, static_cast<VkCommandBuffer>(f.cmd));
         }
         f.cmd.endRenderPass();
 
@@ -1093,6 +1105,7 @@ void EndFrame()
                          vk::PipelineStageFlagBits::eTransfer,
                          vk::PipelineStageFlagBits::eBottomOfPipe);
     }
+    menuDraw = nullptr;
     s_overlayDrawData = nullptr;
 
     f.cmd.end();
@@ -1120,7 +1133,7 @@ void EndFrame()
     submit.pSignalSemaphores = signalSems.data();
 
     {
-        std::lock_guard<std::mutex> guard(s_queueMutex);
+        std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
         s_queue.submit(submit, f.inflightFence);
     }
 
@@ -1135,7 +1148,7 @@ void EndFrame()
 
     try
     {
-        std::lock_guard<std::mutex> guard(s_queueMutex);
+        std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
         VkResult lsfgResult = VK_SUCCESS;
         if (TicoLsfg::Present(static_cast<VkQueue>(s_queue), static_cast<const VkPresentInfoKHR&>(present),
                               lsfgResult))
@@ -1270,7 +1283,7 @@ bool CaptureGameImage(uint32_t maxWidth, uint32_t maxHeight, std::vector<uint8_t
     bool ok = false;
     try
     {
-        std::lock_guard<std::mutex> guard(s_queueMutex);
+        std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
         s_device.waitIdle(); // the core's frame is finished and nothing else uses the queue
 
         vk::ImageCreateInfo imageInfo;
@@ -1496,7 +1509,7 @@ ImTextureID CreateOverlayTextureRGBA(const unsigned char* rgba, uint32_t width, 
         submit.commandBufferCount = 1;
         submit.pCommandBuffers = &commandBuffer;
         {
-            std::lock_guard<std::mutex> guard(s_queueMutex);
+            std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
             s_queue.submit(submit, VK_NULL_HANDLE);
             s_queue.waitIdle();
         }
@@ -1615,7 +1628,7 @@ void WaitIdle()
 {
     if (!s_device)
         return;
-    std::lock_guard<std::mutex> guard(s_queueMutex);
+    std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
     try { s_device.waitIdle(); } catch (...) {}
 }
 
@@ -1636,7 +1649,7 @@ void EndOneShot(VkCommandBuffer raw)
     submit.commandBufferCount = 1;
     submit.pCommandBuffers = &cmd;
     {
-        std::lock_guard<std::mutex> guard(s_queueMutex);
+        std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
         s_queue.submit(submit, fence);
     }
     (void)s_device.waitForFences(fence, VK_TRUE, UINT64_MAX);
@@ -1801,3 +1814,34 @@ void SetGameFilter(GameFilter filter)
 }
 
 }  // namespace TicoVulkan
+
+#ifdef WOPLAY_TICO
+namespace flycast_menu {
+bool draw(WoPauseFrame& frame)
+{
+    using namespace TicoVulkan;
+    if (!s_frameInFlight || !s_overlayReady)
+        return false;
+    WoVulkanMenu menu{};
+    menu.instance = s_instance;
+    menu.physicalDevice = s_gpu;
+    menu.device = s_device;
+    menu.queue = s_queue;
+    menu.queueFamily = s_queueFamilyIndex;
+    menu.imageCount = s_swapImages.size();
+    menu.renderPass = s_overlayRenderPass;
+    menu.getProcAddr = GetInstanceProcAddrFunc();
+    menu.present = [](void*, unsigned, unsigned, void (*draw)(VkCommandBuffer, void*), void* data) {
+        menuDraw = draw;
+        menuData = data;
+        return true;
+    };
+    menu.wait = [](void*) { WaitIdle(); };
+    frame.renderWidth = s_swapExtent.width;
+    frame.renderHeight = s_swapExtent.height;
+    std::lock_guard<std::recursive_mutex> guard(s_queueMutex);
+    wo_vulkan_menu_setup(&menu);
+    return wo_vulkan_menu_frame(&frame);
+}
+}
+#endif

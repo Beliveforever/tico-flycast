@@ -22,6 +22,14 @@ extern "C"
 
 int main(int argc, char *argv[])
 {
+#ifdef __SWITCH__
+    // The SH4 and AICA recompilers require the process handle supplied by HBL.
+    if (envGetOwnProcessHandle() == INVALID_HANDLE)
+    {
+        LOG_ERROR("HOME", "Flycast requires the HBL process handle for JIT. Launch WoPlay through HBL.");
+        return 1;
+    }
+#endif
     // Mesa's shader cache beside this core's files, not at the SD card's root
     tico::UseShaderCacheDir("sdmc:/tico/system/flycast/cache/mesa");
     // Route the agnostic layer's log lines through the project macro logger.
