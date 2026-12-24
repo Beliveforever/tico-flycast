@@ -368,7 +368,7 @@ void FeedTouch(const OverlayUI::TouchInput& touch) {
     OverlayUI::FeedTouch(touch);
 }
 
-ImDrawData* BuildFrame(float width, float height, float delta_time) {
+ImDrawData* BuildFrame(float width, float height, float delta_time, ImTextureID bezel, float aspect, const float* cutout) {
     if (!s_initialized) {
         return nullptr;
     }
@@ -381,6 +381,22 @@ ImDrawData* BuildFrame(float width, float height, float delta_time) {
 
     TicoVulkan::BeginOverlayFrame();
     ImGui::NewFrame();
+    if (bezel) {
+        auto* draw=ImGui::GetBackgroundDrawList();
+        const float w=std::min(width,height*aspect),h=w/aspect;
+        const ImVec2 a{(width-w)/2,(height-h)/2}, b{a.x+w,a.y+h};
+        auto part=[&](float x,float y,float right,float bottom) {
+            if(right<=x || bottom<=y)return;
+            draw->PushClipRect({x,y},{right,bottom},true);
+            draw->AddImage(bezel,a,b);
+            draw->PopClipRect();
+        };
+        // The game has already been blitted. Draw only the exposed margins for a lower layer.
+        if(cutout){
+            part(0,0,width,cutout[1]); part(0,cutout[3],width,height);
+            part(0,cutout[1],cutout[0],cutout[3]); part(cutout[2],cutout[1],width,cutout[3]);
+        }else part(0,0,width,height);
+    }
     const OverlayUI::Action action =
         OverlayUI::Render(static_cast<int>(width), static_cast<int>(height));
     RAAlerts::EnsureIcon(s_host);

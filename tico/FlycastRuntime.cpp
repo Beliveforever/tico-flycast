@@ -1,6 +1,8 @@
 #ifdef WOPLAY_TICO
 #include "../woplay-sdk/tools/cores/native/native_game.h"
 #include "../woplay-sdk/tools/cores/native/tico_glass.h"
+#include "../woplay-sdk/modules/emulation/include/woplay/emulation/display_frame.hpp"
+extern "C" unsigned char* wo_load_overlay_rgba(const char*,int*,int*);
 #endif
 /// @file FlycastRuntime.cpp
 /// @brief Flycast/libretro CoreRuntime. Orchestration extracted from the old
@@ -305,12 +307,12 @@ void ComputeGameViewport(float screenW, float screenH, float coreAspect,
 
     float dstWidth = screenW;
     float dstHeight = screenH;
-    if (mode == "Integer")
+    if (mode == "Integer" || mode == "1x" || mode == "2x")
     {
         int scale;
-        if (size == "1x")
+        if (mode == "1x")
             scale = 1;
-        else if (size == "2x")
+        else if (mode == "2x")
             scale = 2;
         else
             scale = std::max(1, std::min(static_cast<int>(screenW) / kBaseW,
@@ -728,6 +730,9 @@ void FlycastRuntime::ShutdownOverlay()
     {
         OverlayUI::SetSlotOccupiedCallback(nullptr);
         OverlayUI::SetSlotPreviewCallback(nullptr);
+        TicoVulkan::DestroyOverlayTexture(bezel_);
+        bezel_=0;
+        loadedBezel_.clear();
         slotPictures_ = {}; // freed with the overlay's textures below
         OverlayUI::SetDiscCallback(nullptr);
         OverlayUI::SetCheatCallbacks(nullptr, nullptr);
@@ -750,7 +755,8 @@ void FlycastRuntime::RenderOverlayFrame(float deltaTime)
     UpdateHud(deltaTime);
     TicoVulkan::SetOverlayDrawData(ImGuiOverlay::BuildFrame(static_cast<float>(width),
                                                             static_cast<float>(height),
-                                                            deltaTime));
+                                                            deltaTime,bezel_,bezelAspect_,
+                                                            bezelBelow_ ? viewport_.data() : nullptr));
 }
 
 void FlycastRuntime::ApplySettingsToCore()
@@ -773,10 +779,21 @@ void FlycastRuntime::ApplySettingsToCore()
     saveMask_ = BindingMask(wo_option("quick_save_hotkey","StickR+A"));
     loadMask_ = BindingMask(wo_option("quick_load_hotkey","StickR+B"));
     shotMask_ = BindingMask(wo_option("screenshot_hotkey","None"));
-#endif
+    // Read the live game/global resolution, including options not in Tico's catalogue.
+    for (unsigned i=0; const char* key=wo_option_key(i); ++i)
+        if (std::string_view(key).substr(0,8)=="reicast_")
+            core_->SetOption(key,wo_option(key,""));
+    optionsRevision_=wo_options_revision();
+    OverlayUI::ReloadSettings();
+    const auto frame=woplay::DisplayFrame::read(wo_option("WoPlay/CustomFrame",""));
+    customFrame_={frame.x,frame.y,frame.width,frame.height};
+    bezelBelow_=std::string_view(wo_option("overlayLayer","above"))=="below";
+    bezelPath_=std::string_view(wo_option("overlayEnabled","false"))=="true" ? wo_option("overlayPath","") : "";
+#else
     OverlayConfig::ApplyToCore([this](const std::string &key, const std::string &value) {
         core_->SetOption(key, value);
     });
+#endif
 }
 
 void FlycastRuntime::UpdateHud(float deltaTime)
@@ -993,7 +1010,13 @@ void FlycastRuntime::UpdateGameViewport()
     }
     const float coreAspect = core_ ? core_->GetAspectRatio() : (4.0f / 3.0f);
     float vx = 0.0f, vy = 0.0f, vw = 0.0f, vh = 0.0f;
-    ComputeGameViewport(static_cast<float>(sw), static_cast<float>(sh), coreAspect, vx, vy, vw, vh);
+    if (OverlayConfig::GetConfigValue("display_mode","Display")=="custom")
+    {
+        vx=sw*customFrame_[0]; vy=sh*customFrame_[1];
+        vw=sw*customFrame_[2]; vh=sh*customFrame_[3];
+    }
+    else ComputeGameViewport(static_cast<float>(sw), static_cast<float>(sh), coreAspect, vx, vy, vw, vh);
+    viewport_={vx,vy,vx+vw,vy+vh};
     TicoVulkan::SetGameViewport(static_cast<int>(vx + 0.5f), static_cast<int>(vy + 0.5f),
                                 static_cast<int>(vw + 0.5f), static_cast<int>(vh + 0.5f));
 }
@@ -1143,6 +1166,27 @@ void FlycastRuntime::HandleInput(const FrameInput &input)
 void FlycastRuntime::RunFrame()
 {
     UpdateScreenMode();
+#ifdef WOPLAY_TICO
+    if (optionsRevision_!=wo_options_revision())
+        ApplySettingsToCore();
+    if (overlayReady_ && loadedBezel_!=bezelPath_)
+    {
+        TicoVulkan::DestroyOverlayTexture(bezel_);
+        bezel_=0;
+        loadedBezel_=bezelPath_;
+        if (!loadedBezel_.empty())
+        {
+            int w=0,h=0;
+            if (auto* rgba=wo_load_overlay_rgba(loadedBezel_.c_str(),&w,&h))
+            {
+                bezel_=TicoVulkan::CreateOverlayTextureRGBA(rgba,w,h);
+                std::free(rgba);
+                bezelAspect_=float(w)/h;
+            }
+            if (!bezel_) LOG_WARN("HOME","Could not load overlay: %s",loadedBezel_.c_str());
+        }
+    }
+#endif
     FlycastShaders::Update(); // a preset compiles outside the frame
     // Display > Frame Generation, applied in game
     TicoLsfg::SetOptions(OverlayConfig::GetConfigValue("lsfg_enabled", "disabled") == "enabled",
@@ -1202,10 +1246,8 @@ void FlycastRuntime::RenderFrame()
     if (deltaTime <= 0.0f || deltaTime > 0.25f)
         deltaTime = 1.0f / 60.0f;
 
-    RenderOverlayFrame(deltaTime);
-    // The game image is composited by TicoVulkan (not ImGui), so the Display
-    // tab's screen size has to be handed to it as the blit's destination.
     UpdateGameViewport();
+    RenderOverlayFrame(deltaTime);
 
     TicoVulkan::EndFrame();
     frameInFlight_ = false;

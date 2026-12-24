@@ -897,7 +897,7 @@ void ReloadHudPositions() {
             if (key != "fps_counter_position" && key != "rendered_ir_position") {
                 continue;
             }
-            const std::string value = TicoConfig::GetOptionValue(option);
+            const std::string value = TicoConfig::GetConfigValue(option.key, option.default_value);
             int position = 0;
             for (std::size_t c = 0; c < option.choice_count; ++c) {
                 if (value == option.choices[c].value) {

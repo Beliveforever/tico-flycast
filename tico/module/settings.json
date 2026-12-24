@@ -120,10 +120,232 @@
               "label": "settings_flycast_free_play",
               "type": "bool",
               "default": "enabled"
+            },
+            {
+              "key": "reicast_coin_limit",
+              "type": "enum",
+              "label": "Coin Limit",
+              "default": "0",
+              "choices": [
+                {
+                  "label": "disabled",
+                  "value": "0"
+                },
+                {
+                  "label": "1",
+                  "value": "1"
+                },
+                {
+                  "label": "2",
+                  "value": "2"
+                },
+                {
+                  "label": "3",
+                  "value": "3"
+                },
+                {
+                  "label": "4",
+                  "value": "4"
+                },
+                {
+                  "label": "5",
+                  "value": "5"
+                },
+                {
+                  "label": "6",
+                  "value": "6"
+                },
+                {
+                  "label": "7",
+                  "value": "7"
+                },
+                {
+                  "label": "8",
+                  "value": "8"
+                },
+                {
+                  "label": "9",
+                  "value": "9"
+                },
+                {
+                  "label": "10",
+                  "value": "10"
+                },
+                {
+                  "label": "11",
+                  "value": "11"
+                },
+                {
+                  "label": "12",
+                  "value": "12"
+                },
+                {
+                  "label": "13",
+                  "value": "13"
+                },
+                {
+                  "label": "14",
+                  "value": "14"
+                },
+                {
+                  "label": "15",
+                  "value": "15"
+                },
+                {
+                  "label": "16",
+                  "value": "16"
+                },
+                {
+                  "label": "17",
+                  "value": "17"
+                },
+                {
+                  "label": "18",
+                  "value": "18"
+                },
+                {
+                  "label": "19",
+                  "value": "19"
+                },
+                {
+                  "label": "20",
+                  "value": "20"
+                }
+              ],
+              "menu_stepper": true
             }
           ]
         }
       ]
+    },
+    {
+      "name": "settings_flycast_tab_display",
+      "sections": [
+        {
+          "title": "settings_flycast_section_display",
+          "options": [
+            {
+              "key": "display_mode",
+              "label": "settings_flycast_display_mode",
+              "type": "enum",
+              "default": "Display",
+              "choices": [
+                {
+                  "label": "Integer",
+                  "value": "Integer"
+                },
+                {
+                  "label": "原始大小",
+                  "value": "1x"
+                },
+                {
+                  "label": "2 倍",
+                  "value": "2x"
+                },
+                {
+                  "label": "Display",
+                  "value": "Display"
+                },
+                {
+                  "value": "custom",
+                  "label": "自定义"
+                }
+              ],
+              "layout_editor": true
+            },
+            {
+              "key": "display_size",
+              "label": "settings_flycast_size",
+              "type": "enum",
+              "default": "4:3",
+              "choices": [
+                {
+                  "label": "Stretch",
+                  "value": "Stretch"
+                },
+                {
+                  "label": "4:3",
+                  "value": "4:3"
+                },
+                {
+                  "label": "16:9",
+                  "value": "16:9"
+                },
+                {
+                  "label": "Original",
+                  "value": "Original"
+                }
+              ],
+              "visible_if": "display_mode",
+              "visible_value": "Display"
+            },
+            {
+              "key": "WoPlay/CustomFrame",
+              "type": "string",
+              "label": "自定义画面",
+              "editor_only": true,
+              "default": ""
+            },
+            {
+              "key": "fps_counter_position",
+              "label": "settings_flycast_fps_counter",
+              "type": "enum",
+              "default": "hidden",
+              "choices": [
+                {
+                  "label": "Hidden",
+                  "value": "hidden"
+                },
+                {
+                  "label": "Top left",
+                  "value": "top_left"
+                },
+                {
+                  "label": "Top right",
+                  "value": "top_right"
+                },
+                {
+                  "label": "Bottom left",
+                  "value": "bottom_left"
+                },
+                {
+                  "label": "Bottom right",
+                  "value": "bottom_right"
+                }
+              ]
+            },
+            {
+              "key": "rendered_ir_position",
+              "label": "settings_flycast_rendered_resolution",
+              "type": "enum",
+              "default": "hidden",
+              "choices": [
+                {
+                  "label": "Hidden",
+                  "value": "hidden"
+                },
+                {
+                  "label": "Top left",
+                  "value": "top_left"
+                },
+                {
+                  "label": "Top right",
+                  "value": "top_right"
+                },
+                {
+                  "label": "Bottom left",
+                  "value": "bottom_left"
+                },
+                {
+                  "label": "Bottom right",
+                  "value": "bottom_right"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pausePage": "display"
     },
     {
       "name": "settings_flycast_tab_video",
@@ -197,7 +419,8 @@
                   "label": "5120x3840 (x8)",
                   "value": "5120x3840"
                 }
-              ]
+              ],
+              "menu_list": true
             },
             {
               "key": "reicast_screen_rotation",
@@ -263,7 +486,8 @@
                   "value": "Default"
                 }
               ],
-              "restart": true
+              "restart": true,
+              "menu_list": true
             }
           ]
         },
@@ -426,128 +650,60 @@
               "label": "settings_flycast_fix_upscale_bleeding",
               "type": "bool",
               "default": "enabled"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "settings_flycast_tab_display",
-      "sections": [
-        {
-          "title": "settings_flycast_section_display",
-          "options": [
+            },
             {
-              "key": "display_mode",
-              "label": "settings_flycast_display_mode",
+              "key": "reicast_oit_abuffer_size",
               "type": "enum",
-              "default": "Display",
+              "label": "累积像素缓冲区大小",
+              "default": "512MB",
               "choices": [
                 {
-                  "label": "Integer",
-                  "value": "Integer"
+                  "label": "512M",
+                  "value": "512MB"
                 },
                 {
-                  "label": "Display",
-                  "value": "Display"
+                  "label": "1GB",
+                  "value": "1GB"
                 }
               ]
             },
             {
-              "key": "display_size",
-              "label": "settings_flycast_size",
+              "key": "reicast_oit_layers",
               "type": "enum",
-              "default": "4:3",
+              "label": "最大透明图层",
+              "default": "32",
               "choices": [
                 {
-                  "label": "Stretch",
-                  "value": "Stretch"
+                  "label": "8",
+                  "value": "8"
                 },
                 {
-                  "label": "4:3",
-                  "value": "4:3"
+                  "label": "16",
+                  "value": "16"
                 },
                 {
-                  "label": "16:9",
-                  "value": "16:9"
+                  "label": "32",
+                  "value": "32"
                 },
                 {
-                  "label": "Original",
-                  "value": "Original"
+                  "label": "64",
+                  "value": "64"
                 },
                 {
-                  "label": "1x",
-                  "value": "1x"
+                  "label": "96",
+                  "value": "96"
                 },
                 {
-                  "label": "2x",
-                  "value": "2x"
-                },
-                {
-                  "label": "Auto",
-                  "value": "Auto"
-                }
-              ]
-            },
-            {
-              "key": "fps_counter_position",
-              "label": "settings_flycast_fps_counter",
-              "type": "enum",
-              "default": "hidden",
-              "choices": [
-                {
-                  "label": "Hidden",
-                  "value": "hidden"
-                },
-                {
-                  "label": "Top left",
-                  "value": "top_left"
-                },
-                {
-                  "label": "Top right",
-                  "value": "top_right"
-                },
-                {
-                  "label": "Bottom left",
-                  "value": "bottom_left"
-                },
-                {
-                  "label": "Bottom right",
-                  "value": "bottom_right"
-                }
-              ]
-            },
-            {
-              "key": "rendered_ir_position",
-              "label": "settings_flycast_rendered_resolution",
-              "type": "enum",
-              "default": "hidden",
-              "choices": [
-                {
-                  "label": "Hidden",
-                  "value": "hidden"
-                },
-                {
-                  "label": "Top left",
-                  "value": "top_left"
-                },
-                {
-                  "label": "Top right",
-                  "value": "top_right"
-                },
-                {
-                  "label": "Bottom left",
-                  "value": "bottom_left"
-                },
-                {
-                  "label": "Bottom right",
-                  "value": "bottom_right"
+                  "label": "128",
+                  "value": "128"
                 }
               ]
             }
           ]
         }
-      ]
+      ],
+      "pausePage": "display",
+      "displayTab": "渲染"
     },
     {
       "name": "settings_flycast_tab_performance",
@@ -793,7 +949,8 @@
                   "label": "500",
                   "value": "500"
                 }
-              ]
+              ],
+              "menu_stepper": true
             }
           ]
         }
@@ -843,6 +1000,38 @@
               "label": "settings_flycast_dump_textures",
               "type": "bool",
               "default": "disabled"
+            },
+            {
+              "key": "reicast_preload_custom_textures",
+              "type": "enum",
+              "label": "Preload Custom Textures",
+              "default": "disabled",
+              "choices": [
+                {
+                  "label": "disabled",
+                  "value": "disabled"
+                },
+                {
+                  "label": "enabled",
+                  "value": "enabled"
+                }
+              ]
+            },
+            {
+              "key": "reicast_dump_replaced_textures",
+              "type": "enum",
+              "label": "Dump Replaced Textures",
+              "default": "disabled",
+              "choices": [
+                {
+                  "label": "disabled",
+                  "value": "disabled"
+                },
+                {
+                  "label": "enabled",
+                  "value": "enabled"
+                }
+              ]
             }
           ]
         }
@@ -1724,6 +1913,174 @@
               "label": "settings_flycast_show_screen_settings",
               "type": "bool",
               "default": "disabled"
+            },
+            {
+              "key": "reicast_device_port1_slot1",
+              "type": "enum",
+              "label": "A1 扩展插槽设备",
+              "default": "VMU",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
+            },
+            {
+              "key": "reicast_device_port1_slot2",
+              "type": "enum",
+              "label": "A2 扩展插槽设备",
+              "default": "Purupuru",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
+            },
+            {
+              "key": "reicast_device_port2_slot1",
+              "type": "enum",
+              "label": "B1 扩展插槽设备",
+              "default": "VMU",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
+            },
+            {
+              "key": "reicast_device_port2_slot2",
+              "type": "enum",
+              "label": "B2 扩展插槽设备",
+              "default": "Purupuru",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
+            },
+            {
+              "key": "reicast_device_port3_slot1",
+              "type": "enum",
+              "label": "C1 扩展插槽设备",
+              "default": "VMU",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
+            },
+            {
+              "key": "reicast_device_port3_slot2",
+              "type": "enum",
+              "label": "C2 扩展插槽设备",
+              "default": "Purupuru",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
+            },
+            {
+              "key": "reicast_device_port4_slot1",
+              "type": "enum",
+              "label": "D1 扩展插槽设备",
+              "default": "VMU",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
+            },
+            {
+              "key": "reicast_device_port4_slot2",
+              "type": "enum",
+              "label": "D2 扩展插槽设备",
+              "default": "Purupuru",
+              "choices": [
+                {
+                  "label": "VMU",
+                  "value": "VMU"
+                },
+                {
+                  "label": "震动包",
+                  "value": "Purupuru"
+                },
+                {
+                  "label": "无",
+                  "value": "None"
+                }
+              ],
+              "restart": true
             }
           ]
         },
@@ -2552,6 +2909,79 @@
                   "value": "100%"
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "遮罩",
+      "pausePage": "display",
+      "displayTab": "遮罩",
+      "sections": [
+        {
+          "title": "遮罩",
+          "options": [
+            {
+              "key": "overlayEnabled",
+              "label": "启用遮罩",
+              "type": "bool",
+              "default": false,
+              "overlay_control": true,
+              "bool_true_value": true,
+              "bool_false_value": false
+            },
+            {
+              "key": "overlayPath",
+              "label": "遮罩 PNG 路径",
+              "type": "string",
+              "default": "",
+              "overlay_control": true
+            },
+            {
+              "key": "overlayLayer",
+              "label": "遮罩层级",
+              "type": "enum",
+              "default": "above",
+              "choices": [
+                {
+                  "value": "above",
+                  "label": "游戏画面上层"
+                },
+                {
+                  "value": "below",
+                  "label": "游戏画面下层"
+                }
+              ],
+              "overlay_control": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "着色器",
+      "pausePage": "display",
+      "displayTab": "着色器",
+      "sections": [
+        {
+          "title": "着色器",
+          "options": [
+            {
+              "key": "shaderEnabled",
+              "label": "启用 Slang 着色器",
+              "type": "bool",
+              "default": false,
+              "editor_only": true,
+              "bool_true_value": true,
+              "bool_false_value": false
+            },
+            {
+              "key": "shaderPreset",
+              "label": "Slang 预设路径",
+              "type": "string",
+              "default": "",
+              "editor_only": true
             }
           ]
         }

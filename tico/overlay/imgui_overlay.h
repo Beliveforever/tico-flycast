@@ -5,6 +5,7 @@
 #pragma once
 
 #include "overlay/overlay_ui.h"
+#include "imgui.h"
 
 struct ImDrawData;
 class IOverlayHost;
@@ -27,7 +28,7 @@ void FeedTouch(const OverlayUI::TouchInput& touch);
 
 // Builds this frame's overlay for a width x height surface. Returns the draw
 // data to composite over the game.
-ImDrawData* BuildFrame(float width, float height, float delta_time);
+ImDrawData* BuildFrame(float width, float height, float delta_time, ImTextureID bezel, float aspect, const float* cutout);
 
 // The action the menu returned while building, once; None when there was none.
 OverlayUI::Action ConsumeAction();

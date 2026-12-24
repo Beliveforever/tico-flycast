@@ -321,6 +321,8 @@ if(NINTENDO_SWITCH)
 if(DEFINED ENV{WOPLAY_NATIVE_BUILD})
     set(wo "$ENV{WOPLAY_NATIVE_BUILD}")
     target_compile_definitions(${PROJECT_NAME} PRIVATE WOPLAY_TICO WOPLAY_SIMPLE_VULKAN)
+    set_property(SOURCE tico/FlycastRuntime.cpp APPEND PROPERTY INCLUDE_DIRECTORIES
+        "${CMAKE_SOURCE_DIR}/woplay-sdk/third_party/json/single_include")
     target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--wrap=main,--wrap=envSetNextLoad")
     target_link_libraries(${PROJECT_NAME} PRIVATE "${wo}/vulkan-menu.o" "${wo}/libwoplay_tico.a"
         "${wo}/libwoplay_native.a" "${wo}/sdk/libgbs_emulation.a" "${wo}/sdk/libgbs_core_common.a"

@@ -87,6 +87,12 @@ private:
     uint32_t lastTicks_ = 0;
 
     // Quick menu
+    unsigned optionsRevision_=0;
+    std::array<float,4> viewport_{},customFrame_{};
+    ImTextureID bezel_=0;
+    bool bezelBelow_=false;
+    float bezelAspect_=1;
+    std::string loadedBezel_,bezelPath_;
     bool menuOpen_ = false;
     bool blockUntilRelease_ = false;
     uint64_t buttonMasks_[MaxPlayers][16]{};

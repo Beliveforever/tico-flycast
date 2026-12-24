@@ -7,6 +7,9 @@
 /// image is shown as before.
 
 #include "FlycastShaders.h"
+#ifdef WOPLAY_TICO
+#include "../woplay-sdk/tools/cores/native/native_game.h"
+#endif
 
 #include "TicoCore.h"
 #include "TicoLogger.h"
@@ -58,13 +61,22 @@ static bool EndsWith(const std::string &s, const char *suffix)
 
 static std::string ShaderPreset()
 {
+#ifdef WOPLAY_TICO
+    return std::string_view(wo_option("shaderEnabled","false"))=="true" ? wo_option("shaderPreset","") : "";
+#else
     return OverlayConfig::GetConfigValue("shader_preset", "");
+#endif
 }
 
 static void SetShaderPreset(const std::string &path)
 {
+#ifdef WOPLAY_TICO
+    wo_save_option("shaderPreset",path.c_str(),0);
+    wo_save_option("shaderEnabled",path.empty()?"false":"true",0);
+#else
     OverlayConfig::SetConfigValue("shader_preset", path);
     OverlayConfig::SaveConfig();
+#endif
 }
 
 static std::string ShaderPresetLabel()
